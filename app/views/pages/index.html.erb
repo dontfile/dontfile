@@ -1,25 +1,30 @@
-<div class="welcome-container">
-  <h1 class="welcome-title">Dontfile</h1>
-  <p class="welcome-description">The dontpad of files</p>
-</div>
-
-<%= form_with url: root_path, method: :get, class: "welcome-router" do |form| %>
-  <%= form.label :url, "www.dontfile.com/" %>
-  <%= form.text_field :url, autofocus: true %>
-  <%= form.button "Go!", name: nil %>
-<% end %>
-
-<div class="welcome-container">
-  <div class="welcome-sub-description">
-    Don't sign in, just use a URL<br>
-    Don't save, text is saved automatically<br>
-    Don't send files, just share your URL<br>
-    Don't lose your content, download with YourURL.zip<br>
-    Dontfile!
+<main class="home">
+  <div class="home__intro">
+    <img src="/dontfile.png" alt="" width="72" height="72">
+    <h1 class="home__title">Dontfile</h1>
+    <p class="home__tagline">The dontpad of files</p>
   </div>
-</div>
-<div class="welcome-container welcome-footer">
-  <%= render "icons/github" %>
-  <span>Join us on</span>
-  <a href="https://github.com/dontfile/dontfile" target="_blank">Github!</a>
-</div>
+
+  <%= form_with url: root_path, method: :get, class: "address-form" do |form| %>
+    <label class="address-form__field">
+      <span class="visually-hidden">Page name</span>
+      <span class="address-form__prefix" aria-hidden="true">dontfile.com/</span>
+      <%= form.text_field :url, autofocus: true, placeholder: "any-name", autocapitalize: "none", spellcheck: false %>
+    </label>
+    <%= form.button "Go", name: nil, class: "button button--primary address-form__go" %>
+  <% end %>
+
+  <ul class="donts">
+    <li><strong>Don't sign in.</strong> Just use a URL.</li>
+    <li><strong>Don't save.</strong> Text saves as you type.</li>
+    <li><strong>Don't send files.</strong> Just share your URL.</li>
+    <li><strong>Don't lose anything.</strong> Download it all as YourURL.zip.</li>
+  </ul>
+</main>
+
+<footer class="home-footer">
+  <a href="https://github.com/dontfile/dontfile" target="_blank">
+    <%= render "icons/github" %>
+    Dontfile is open source on GitHub
+  </a>
+</footer>

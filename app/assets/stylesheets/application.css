@@ -1,24 +1,59 @@
 /*
  * Propshaft includes every stylesheet in this directory through
- * `stylesheet_link_tag :app` in the layout.
+ * `stylesheet_link_tag :app` in the layout. The files load in alphabetical
+ * order, so this file holds the design tokens and the base styles.
  */
 
+:root {
+  --color--background: #f2f2f2;
+  --color--surface: #fff;
+  --color--ink: #2b2b2b;
+  --color--muted: #6b6b6b;
+  --color--border: #e0e0e0;
+  --color--border-strong: #d0d0d0;
+  --color--badge: #ededed;
+
+  --font--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius--small: 8px;
+  --radius--large: 12px;
+
+  --space--gutter: 40px;
+
+  --shadow--sheet: 0 1px 2px rgb(0 0 0 / 4%), 0 12px 32px -18px rgb(0 0 0 / 18%);
+
+  @media (max-width: 768px) {
+    --space--gutter: 16px;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
-  background-color: #fff;
-  color: #333;
-  font-family: verdana, arial, helvetica, sans-serif;
-  font-size: 13px;
-  line-height: 18px;
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--color--background);
+  color: var(--color--ink);
+  font-family: var(--font--sans);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-p, ol, ul, td {
-  font-family: verdana, arial, helvetica, sans-serif;
-  font-size: 13px;
-  line-height: 18px;
+button, input, textarea {
+  font: inherit;
+  color: inherit;
 }
 
-label {
-  display: block;
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color--ink);
+  outline-offset: 2px;
 }
 
 /* Bootstrap Icons (MIT), inlined from app/views/icons. They scale with the font size. */
@@ -26,4 +61,13 @@ label {
   width: 1em;
   height: 1em;
   vertical-align: -0.125em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

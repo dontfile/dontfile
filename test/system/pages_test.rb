@@ -3,8 +3,8 @@ require "application_system_test_case"
 class PagesTest < ApplicationSystemTestCase
   test "going to a page from the home page" do
     visit root_url
-    fill_in "www.dontfile.com/", with: "my-page"
-    click_on "Go!"
+    fill_in "Page name", with: "my-page"
+    click_on "Go"
 
     assert_current_path page_path("my-page")
     assert_title "Dontfile | my-page"
