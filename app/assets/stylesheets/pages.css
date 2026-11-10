@@ -15,6 +15,60 @@
   min-width: 0;
 }
 
+.page-header__end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color--muted);
+  font-size: 13px;
+
+  .save-status__retry {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+.save-status__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  &:empty::before {
+    display: none;
+  }
+
+  &[data-state="saving"]::before {
+    border: 1px solid var(--color--muted);
+  }
+
+  &[data-state="saved"]::before {
+    background: var(--color--success);
+  }
+
+  &[data-state="error"] {
+    color: var(--color--danger);
+    font-weight: 500;
+
+    &::before {
+      background: var(--color--danger);
+    }
+  }
+}
+
 .brand {
   display: flex;
   margin: 0;
@@ -131,7 +185,7 @@
   background: var(--color--surface);
 }
 
-.file-card__icon {
+.file-card__badge {
   display: flex;
   flex: none;
   align-items: center;
@@ -141,7 +195,8 @@
   border-radius: 6px;
   background: var(--color--badge);
   color: var(--color--muted);
-  font-size: 20px;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .file-card__details {
@@ -178,9 +233,64 @@
     outline-offset: 2px;
   }
 
+}
+
+.upload-status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--color--border);
+  border-radius: var(--radius--large);
+  background: var(--color--surface);
+
   progress {
     width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color--badge);
+    appearance: none;
+    overflow: hidden;
+
+    &::-webkit-progress-bar {
+      background: var(--color--badge);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--color--ink);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--color--ink);
+    }
   }
+}
+
+.upload-status__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.upload-status__name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-status__percent {
+  color: var(--color--muted);
+  font-family: var(--font--mono);
+  font-size: 13px;
+}
+
+.upload-status__amount {
+  color: var(--color--muted);
+  font-size: 12px;
 }
 
 .file-picker--empty {

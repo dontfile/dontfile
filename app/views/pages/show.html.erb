@@ -1,69 +1,88 @@
 <% title @page.url %>
 <%= turbo_stream_from @page %>
 
-<header class="page-header">
-  <div class="page-header__start">
-    <h1 class="brand">
-      <%= link_to root_path do %>
-        <img src="/dontfile.png" alt="" width="32" height="32">
-        Dontfile
-      <% end %>
-    </h1>
-
-    <nav aria-label="Path" class="path">
-      <%= link_to "/", root_path %>
-      <span aria-current="page"><%= @page.url %></span>
-    </nav>
-  </div>
-
-  <% if @page.content.present? || @page.file.attached? %>
-    <%= link_to page_path(@page.url, format: :zip), class: "button" do %>
-      <%= render "icons/arrow_down_circle" %>
-      <%= @page.url %>.zip
-    <% end %>
-  <% end %>
-</header>
-
-<main class="page">
-  <%= form_with model: @page, url: page_path(@page.url), method: :patch, class: "page__text",
-        data: { controller: "autosave", action: "input->autosave#queue turbo:submit-end->autosave#saved turbo:before-morph-element->autosave#preserveTyping" } do |form| %>
-    <%= form.label :content, "Text", class: "section-label" %>
-    <%= form.text_area :content, class: "sheet", placeholder: "Start typing…", data: { autosave_target: "text" } %>
-  <% end %>
-
-  <section class="page__file" aria-labelledby="file-heading">
-    <h2 id="file-heading" class="section-label"><label for="file">File</label></h2>
-
-    <% if @page.file.attached? %>
-      <div class="file-card">
-        <span class="file-card__icon"><%= attachment_icon(@page.file.content_type) %></span>
-        <div class="file-card__details">
-          <p class="file-card__name"><%= @page.file.filename %></p>
-          <p class="file-card__size"><%= number_to_human_size(@page.file.byte_size) %></p>
-        </div>
-
-        <%= link_to rails_blob_path(@page.file, disposition: "attachment"), class: "button button--icon", title: "Download File" do %>
-          <%= render "icons/arrow_down_circle" %>
+<div data-controller="autosave">
+  <header class="page-header">
+    <div class="page-header__start">
+      <h1 class="brand">
+        <%= link_to root_path do %>
+          <img src="/dontfile.png" alt="" width="32" height="32">
+          Dontfile
         <% end %>
+      </h1>
 
-        <%= button_to page_file_path(@page.url), method: :delete, title: "Delete File", class: "button button--icon",
-              form: { data: { turbo_confirm: "Are you sure?" } } do %>
-          <%= render "icons/trash" %>
-        <% end %>
+      <nav aria-label="Path" class="path">
+        <%= link_to "/", root_path %>
+        <span aria-current="page"><%= @page.url %></span>
+      </nav>
+    </div>
+
+    <div class="page-header__end">
+      <div id="save-status" class="save-status" data-turbo-permanent>
+        <%= tag.span (@page.content.present? ? "Saved" : ""), class: "save-status__label", role: "status", data: { autosave_target: "label", state: ("saved" if @page.content.present?) } %>
+        <button type="button" class="button save-status__retry" hidden data-autosave-target="retry" data-action="autosave#retry">Retry</button>
       </div>
+
+      <% if @page.content.present? || @page.file.attached? %>
+        <%= link_to page_path(@page.url, format: :zip), class: "button" do %>
+          <%= render "icons/arrow_down_circle" %>
+          <%= @page.url %>.zip
+        <% end %>
+      <% end %>
+    </div>
+  </header>
+
+  <main class="page">
+    <%= form_with model: @page, url: page_path(@page.url), method: :patch, class: "page__text",
+          data: { autosave_target: "form", action: "input->autosave#queue turbo:submit-end->autosave#saved turbo:before-morph-element->autosave#preserveTyping" } do |form| %>
+      <%= form.label :content, "Text", class: "section-label" %>
+      <%= form.text_area :content, class: "sheet", placeholder: "Start typing…", data: { autosave_target: "text" } %>
     <% end %>
 
-    <%= form_with model: @page, url: page_file_path(@page.url), method: :patch,
-          class: class_names("file-picker", "file-picker--empty": !@page.file.attached?),
-          data: { controller: "upload", upload_max_size_value: Page.max_file_size,
-                   upload_too_big_message_value: "File is too big. Max size is #{number_to_human_size(Page.max_file_size)}." } do |form| %>
-      <%= form.file_field :file, id: "file", class: "visually-hidden", data: { upload_target: "input", action: "upload#submit" } %>
-      <label for="file" class="<%= class_names("button", "button--primary": !@page.file.attached?) %>">
-        <%= @page.file.attached? ? "Choose another file" : "Choose a file" %>
-      </label>
-      <span class="file-picker__limit">Max <%= number_to_human_size(Page.max_file_size) %></span>
-      <noscript><%= form.button "Upload", class: "button" %></noscript>
-      <progress data-upload-target="progress" value="0" hidden></progress>
-    <% end %>
-  </section>
-</main>
+    <section class="page__file" aria-labelledby="file-heading">
+      <h2 id="file-heading" class="section-label"><label for="file">File</label></h2>
+
+      <% if @page.file.attached? %>
+        <div class="file-card">
+          <span class="file-card__badge" aria-hidden="true"><%= attachment_badge(@page.file.content_type) %></span>
+          <div class="file-card__details">
+            <p class="file-card__name" title="<%= @page.file.filename %>"><%= @page.file.filename %></p>
+            <p class="file-card__size"><%= number_to_human_size(@page.file.byte_size) %></p>
+          </div>
+
+          <%= link_to rails_blob_path(@page.file, disposition: "attachment"), class: "button button--icon", title: "Download File" do %>
+            <%= render "icons/arrow_down_circle" %>
+          <% end %>
+
+          <%= button_to page_file_path(@page.url), method: :delete, title: "Delete File", class: "button button--icon",
+                form: { data: { turbo_confirm: "Delete #{@page.file.filename}?",
+                                turbo_confirm_message: "Everyone with this URL will lose the file. You can’t undo this.",
+                                turbo_confirm_button: "Delete file" } } do %>
+            <%= render "icons/trash" %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= form_with model: @page, url: page_file_path(@page.url), method: :patch,
+            class: class_names("file-picker", "file-picker--empty": !@page.file.attached?),
+            data: { controller: "upload", upload_max_size_value: Page.max_file_size,
+                     upload_too_big_message_value: "Files can be up to #{number_to_human_size(Page.max_file_size)}. Pick a smaller file or zip it first." } do |form| %>
+        <%= form.file_field :file, id: "file", class: "visually-hidden", data: { upload_target: "input", action: "upload#submit" } %>
+        <label for="file" class="<%= class_names("button", "button--primary": !@page.file.attached?) %>">
+          <%= @page.file.attached? ? "Choose another file" : "Choose a file" %>
+        </label>
+        <span class="file-picker__limit">Max <%= number_to_human_size(Page.max_file_size) %></span>
+        <noscript><%= form.button "Upload", class: "button" %></noscript>
+
+        <div id="upload-status" class="upload-status" data-upload-target="status" data-turbo-permanent hidden>
+          <div class="upload-status__row">
+            <span class="upload-status__name" data-upload-target="name"></span>
+            <span class="upload-status__percent" data-upload-target="percent"></span>
+          </div>
+          <progress aria-label="Upload progress" data-upload-target="progress" value="0"></progress>
+          <span class="upload-status__amount">Uploading… <span data-upload-target="amount"></span></span>
+        </div>
+      <% end %>
+    </section>
+  </main>
+</div>

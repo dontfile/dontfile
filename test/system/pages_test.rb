@@ -13,11 +13,26 @@ class PagesTest < ApplicationSystemTestCase
   test "saving the text automatically" do
     visit page_url(pages(:one).url)
     fill_in "Text", with: "Saved text"
-    sleep 1 # The text saves after the visitor stops typing.
+    assert_text "Saved"
 
     visit page_url(pages(:one).url)
 
     assert_field "Text", with: "Saved text"
+  end
+
+  test "retrying a save that failed" do
+    visit page_url(pages(:one).url)
+
+    page.driver.browser.network.emulate_network_conditions(offline: true)
+    fill_in "Text", with: "Offline text"
+    assert_text "Couldn’t save"
+
+    page.driver.browser.network.emulate_network_conditions(offline: false)
+    click_on "Retry"
+    assert_text "Saved"
+
+    visit page_url(pages(:one).url)
+    assert_field "Text", with: "Offline text"
   end
 
   test "seeing the text from another visitor" do
@@ -38,7 +53,9 @@ class PagesTest < ApplicationSystemTestCase
     assert_text "dontfile.png"
     assert_link "Download File"
 
-    accept_confirm { click_on "Delete File" }
+    click_on "Delete File"
+    assert_text "Delete dontfile.png?"
+    click_on "Delete file"
 
     assert_no_text "dontfile.png"
     assert_no_link "Download File"
@@ -50,9 +67,13 @@ class PagesTest < ApplicationSystemTestCase
     big_file.flush
     visit page_url(pages(:one).url)
 
-    message = accept_alert { attach_file "File", big_file.path }
+    attach_file "File", big_file.path
 
-    assert_equal "File is too big. Max size is 16 KB.", message
+    assert_text "That file is too big"
+    assert_text "Files can be up to 16 KB."
+    assert_no_button "Cancel"
+    click_on "OK"
+    assert_no_text "That file is too big"
     assert_no_link "Download File"
   end
 end

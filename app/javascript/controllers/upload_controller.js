@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { showDialog } from "dialog"
 
 // Uploads the file as soon as the visitor picks it. The upload uses
 // XMLHttpRequest because fetch cannot report upload progress.
 export default class extends Controller {
-  static targets = [ "input", "progress" ]
+  static targets = [ "input", "status", "name", "percent", "progress", "amount" ]
   static values = { maxSize: Number, tooBigMessage: String }
 
   submit() {
@@ -11,40 +12,47 @@ export default class extends Controller {
     if (!file) return
 
     if (file.size > this.maxSizeValue) {
-      this.#refuse()
+      this.#refuse("That file is too big", this.tooBigMessageValue)
       return
     }
 
     const request = new XMLHttpRequest()
     request.open("POST", this.element.action)
     request.setRequestHeader("Accept", "text/html")
-    request.upload.addEventListener("progress", (event) => this.#showProgress(event))
+    request.upload.addEventListener("progress", (event) => this.#showProgress(event.loaded, event.total))
     request.addEventListener("loadend", () => this.#finish(request))
 
-    this.progressTarget.hidden = false
+    this.nameTarget.textContent = file.name
+    this.#showProgress(0, file.size)
+    this.statusTarget.hidden = false
     request.send(new FormData(this.element))
   }
 
-  #showProgress(event) {
-    if (event.lengthComputable) {
-      this.progressTarget.max = event.total
-      this.progressTarget.value = event.loaded
-    }
+  #showProgress(loaded, total) {
+    this.progressTarget.max = total
+    this.progressTarget.value = loaded
+    this.percentTarget.textContent = `${total > 0 ? Math.floor(loaded / total * 100) : 0}%`
+    this.amountTarget.textContent = `${humanSize(loaded)} of ${humanSize(total)}`
   }
 
   #finish(request) {
-    this.progressTarget.hidden = true
+    this.statusTarget.hidden = true
 
     if (request.status >= 200 && request.status < 300) {
       this.inputTarget.value = ""
       Turbo.visit(window.location.href, { action: "replace" })
     } else {
-      this.#refuse()
+      this.#refuse("Upload failed", "Check your connection and try again.")
     }
   }
 
-  #refuse() {
-    alert(this.tooBigMessageValue)
+  #refuse(title, message) {
     this.inputTarget.value = ""
+    showDialog({ title, message })
   }
+}
+
+function humanSize(bytes) {
+  const megabyte = 1024 * 1024
+  return bytes < megabyte ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / megabyte).toFixed(1)} MB`
 }

@@ -12,7 +12,8 @@
   --color--border: #e0e0e0;
   --color--border-strong: #d0d0d0;
   --color--badge: #ededed;
-
+  --color--success: #3a9a5b;
+  --color--danger: #b42318;
   --font--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -30,6 +31,10 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {

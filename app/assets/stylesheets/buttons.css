@@ -29,6 +29,16 @@
   }
 }
 
+.button--danger {
+  border-color: var(--color--danger);
+  background: var(--color--danger);
+  color: var(--color--surface);
+
+  &:hover {
+    background: #8f1c13;
+  }
+}
+
 .button--icon {
   width: 44px;
   min-height: 44px;
