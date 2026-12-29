@@ -21,6 +21,16 @@ class FilesControllerTest < ActionDispatch::IntegrationTest
     assert_not @page.reload.file.attached?
   end
 
+  test "does not accept direct uploads" do
+    blob = { filename: "big.bin", byte_size: 1.terabyte, checksum: "checksum", content_type: "text/plain" }
+
+    assert_no_difference("ActiveStorage::Blob.count") do
+      post rails_direct_uploads_path, params: { blob: blob }, as: :json
+    end
+
+    assert_response :not_found
+  end
+
   test "deletes the file" do
     @page.file.attach(io: file_fixture("dontfile.png").open, filename: "dontfile.png")
 
