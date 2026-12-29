@@ -42,7 +42,7 @@ export default class extends Controller {
       this.inputTarget.value = ""
       Turbo.visit(window.location.href, { action: "replace" })
     } else {
-      this.#refuse("Upload failed", "Check your connection and try again.")
+      this.#refuse("Upload failed", refusalReason(request) ?? "Check your connection and try again.")
     }
   }
 
@@ -50,6 +50,12 @@ export default class extends Controller {
     this.inputTarget.value = ""
     showDialog({ title, message })
   }
+}
+
+// The server renders the page again with the reason when it refuses a file.
+function refusalReason(request) {
+  const page = new DOMParser().parseFromString(request.responseText, "text/html")
+  return page.querySelector("[data-upload-error]")?.textContent
 }
 
 function humanSize(bytes) {

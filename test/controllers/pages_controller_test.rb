@@ -19,6 +19,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/from_home"
   end
 
+  test "says on the home page when files are deleted" do
+    get root_path
+
+    assert_select "li", /Files are deleted after 24 hours/
+  end
+
   test "creates a page on the first visit" do
     assert_difference("Page.count") { get "/some_page" }
 

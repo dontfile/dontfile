@@ -1,7 +1,11 @@
 shared:
   # The size limit for the file on a page, in bytes.
   max_file_size: <%= 100.megabytes %>
+  # The size limit for the files of all pages together, in bytes.
+  max_total_file_size: <%= 5.gigabytes %>
+  file_lifetime_in_hours: 24
 
 test:
   # A small limit lets tests exceed it with small files.
   max_file_size: <%= 16.kilobytes %>
+  max_total_file_size: <%= 32.kilobytes %>

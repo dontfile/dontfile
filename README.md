@@ -15,7 +15,7 @@
   </a>
 </p>
 
-Dontfile is an open source website to store and share text and files (up to 100MB) using URL paths. It saves the text while you type, and other visitors of the same URL see the changes immediately.
+Dontfile is an open source website to store and share text and files (up to 100MB, deleted after 24 hours) using URL paths. It saves the text while you type, and other visitors of the same URL see the changes immediately.
 
 ## Tech/Framework used
 
@@ -46,7 +46,7 @@ This command installs the gems, prepares the database and starts the server on h
 
 ### Configuration
 
-[`config/dontfile.yml`](config/dontfile.yml) holds the app settings, such as the file size limit.
+[`config/dontfile.yml`](config/dontfile.yml) holds the app settings, such as the file size limits and how long files stay.
 
 ## Tests
 

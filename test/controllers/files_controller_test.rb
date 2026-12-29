@@ -21,6 +21,25 @@ class FilesControllerTest < ActionDispatch::IntegrationTest
     assert_not @page.reload.file.attached?
   end
 
+  test "refuses a file when the storage is full" do
+    pages(:one).update_columns(file_byte_size: Page.max_total_file_size)
+
+    patch page_file_path(@page.url), params: { page: { file: fixture_file_upload("dontfile.png", "image/png") } }
+
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", "Dontfile is full right now. Try again later."
+  end
+
+  test "does not accept the id of a stored file" do
+    @page.store_file(fixture_file_upload("dontfile.png", "image/png"))
+
+    assert_no_changes -> { @page.reload.attributes } do
+      patch page_file_path(@page.url), params: { page: { file: @page.file.signed_id } }
+    end
+
+    assert_response :bad_request
+  end
+
   test "does not accept direct uploads" do
     blob = { filename: "big.bin", byte_size: 1.terabyte, checksum: "checksum", content_type: "text/plain" }
 
@@ -32,7 +51,7 @@ class FilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "deletes the file" do
-    @page.file.attach(io: file_fixture("dontfile.png").open, filename: "dontfile.png")
+    @page.store_file(fixture_file_upload("dontfile.png", "image/png"))
 
     assert_difference("ActiveStorage::Attachment.count", -1) do
       delete page_file_path(@page.url)

@@ -51,6 +51,7 @@ class PagesTest < ApplicationSystemTestCase
     attach_file "File", file_fixture("dontfile.png")
 
     assert_text "dontfile.png"
+    assert_text "Expires in 1 day"
     assert_link "Download File"
 
     click_on "Delete File"
@@ -58,6 +59,17 @@ class PagesTest < ApplicationSystemTestCase
     click_on "Delete file"
 
     assert_no_text "dontfile.png"
+    assert_no_link "Download File"
+  end
+
+  test "refusing a file when the storage is full" do
+    pages(:one).update_columns(file_byte_size: Page.max_total_file_size)
+    visit page_url("other-page")
+
+    attach_file "File", file_fixture("dontfile.png")
+
+    assert_text "Dontfile is full right now. Try again later."
+    click_on "OK"
     assert_no_link "Download File"
   end
 

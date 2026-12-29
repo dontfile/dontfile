@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_142523) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -44,6 +44,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_142523) do
     t.string "url"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.bigint "file_byte_size", default: 0, null: false
+    t.datetime "file_expires_at"
+    t.index ["file_expires_at"], name: "index_pages_on_file_expires_at"
     t.index ["url"], name: "index_pages_on_url", unique: true
   end
 

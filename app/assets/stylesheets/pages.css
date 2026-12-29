@@ -216,9 +216,20 @@
   white-space: nowrap;
 }
 
-.file-card__size {
+.file-card__size,
+.file-card__expiry {
   color: var(--color--muted);
   font-size: 12px;
+}
+
+.file-card__expiry {
+  white-space: nowrap;
+}
+
+.file-error {
+  margin: 0;
+  color: var(--color--danger);
+  font-size: 14px;
 }
 
 .file-picker {
