@@ -42,4 +42,10 @@ class PageTest < ActiveSupport::TestCase
     assert_equal "Validation failed: File is too big", error.message
     assert_not @page.file.attached?
   end
+
+  test "does not analyze videos" do
+    video = ActiveStorage::Blob.new(filename: "video.mp4", content_type: "video/mp4")
+
+    assert_empty ActiveStorage.analyzers.select { |analyzer| analyzer.accept?(video) }
+  end
 end

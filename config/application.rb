@@ -28,6 +28,10 @@ module Dontfile
     # Dontfile shows files as icons, so it never generates image variants.
     config.active_storage.variant_processor = :disabled
 
+    # Anyone can upload a file, so no tool such as ffprobe may open one.
+    config.active_storage.analyzers = []
+    config.active_storage.previewers = []
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
