@@ -31,6 +31,25 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "refuses too many new pages from one address" do
+    60.times { |number| get "/new_page_#{number}" }
+    assert_response :success
+
+    assert_no_difference("Page.count") { get "/one_page_too_many" }
+
+    assert_response :too_many_requests
+  end
+
+  test "still opens and saves existing pages after too many new pages" do
+    61.times { |number| get "/new_page_#{number}" }
+
+    get "/#{@page.url}"
+    assert_response :success
+
+    patch "/#{@page.url}", params: { page: { content: "New content" } }
+    assert_response :no_content
+  end
+
   test "shows a page" do
     get "/#{@page.url}"
 

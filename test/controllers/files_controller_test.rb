@@ -50,6 +50,23 @@ class FilesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "refuses too many uploads from one address" do
+    file = -> { fixture_file_upload("dontfile.png", "image/png") }
+    40.times { patch page_file_path(@page.url), params: { page: { file: file.call } } }
+    assert_redirected_to page_path(@page.url)
+
+    patch page_file_path(@page.url), params: { page: { file: file.call } }
+
+    assert_response :too_many_requests
+    assert_select "[data-upload-error]", "Too many uploads from your network today. Try again tomorrow."
+  end
+
+  test "does not create a page" do
+    assert_no_difference("Page.count") { delete page_file_path("missing") }
+
+    assert_response :not_found
+  end
+
   test "deletes the file" do
     @page.store_file(fixture_file_upload("dontfile.png", "image/png"))
 

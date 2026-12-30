@@ -1,7 +1,6 @@
 class PagesController < ApplicationController
-  include PageScoped
-
-  skip_before_action :set_page, only: :index
+  rate_limit to: 60, within: 1.hour, except: :index, if: :new_page?, with: :refuse_new_page
+  before_action :set_page, except: :index
 
   def index
     redirect_to page_path(params[:url]) if params[:url].present?
@@ -28,6 +27,18 @@ class PagesController < ApplicationController
   end
 
   private
+    def new_page?
+      !Page.exists?(url: params[:url])
+    end
+
+    def refuse_new_page
+      render plain: "Too many new pages from your network. Try again in an hour.", status: :too_many_requests
+    end
+
+    def set_page
+      @page = Page.find_or_create_by(url: params[:url])
+    end
+
     def page_params
       params.expect(page: [ :content ])
     end
